@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checklist Casa – Ciclo 4 semanas (Seg–Sex) v9</title>
+  <style>
+    :root{
+      --bg:#f6f7f9; --card:#fff; --line:#e5e7eb; --text:#111827; --muted:#6b7280;
+      --primary:#111827; --danger:#b91c1c;
+      --pill1bg:#eef2ff; --pill1:#3730a3;
+      --pill2bg:#ecfeff; --pill2:#155e75;
+      --pill3bg:#fef3c7; --pill3:#92400e;
+      --okbg:#ecfdf5; --ok:#065f46;
+      --nobg:#f3f4f6; --no:#374151;
+    }
+    body { font-family: system-ui, -apple-system, Roboto, Arial; margin: 0; background: var(--bg); color:var(--text); }
+    header { padding: 12px 14px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+    h1 { font-size: 18px; margin: 0 0 6px 0; }
+    .sub { font-size: 13px; color: var(--muted); display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .nav { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .nav button { padding:8px 10px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--text); font-weight:700; }
+    .nav button.active { background: var(--primary); color:#fff; border-color: var(--primary); }
+    main { padding: 14px; max-width: 860px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .space { justify-content:space-between; }
+    .btns { display:flex; gap:8px; flex-wrap: wrap; margin-top: 10px; }
+    button { border: 1px solid var(--line); background: var(--primary); color: white; padding: 10px 12px; border-radius: 10px; font-weight: 800; }
+    button.secondary { background: white; color: var(--text); }
+    button.danger { background: var(--danger); border-color: var(--danger); }
+    button:disabled { opacity: .45; }
+    label.item { display: flex; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); margin: 8px 0; background: #fafafa; }
+    input[type="checkbox"] { transform: scale(1.25); margin-top: 2px; }
+    textarea, input[type="date"], input[type="password"], input[type="time"] { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    details summary { cursor: pointer; font-weight: 900; }
+    .pill { display:inline-block; padding: 4px 10px; border-radius: 999px; font-weight:900; font-size:12px; }
+    .pill1{ background:var(--pill1bg); color:var(--pill1);}
+    .pill2{ background:var(--pill2bg); color:var(--pill2);}
+    .pill3{ background:var(--pill3bg); color:var(--pill3);}
+    .pillOk{ background:var(--okbg); color:var(--ok);}
+    .pillNo{ background:var(--nobg); color:var(--no);}
+    .hidden { display:none; }
+    table { width:100%; border-collapse: collapse; }
+    th, td { border:1px solid var(--line); padding:8px; font-size:13px; }
+    th { background:#f9fafb; text-align:left; }
+    .right { text-align:right; }
+    .small { font-size:12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    .banner { padding: 10px 12px; border-radius: 12px; border:1px dashed var(--line); background:#f9fafb; margin-top:10px; }
+  </style>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+<header>
+  <h1>Checklist da Casa</h1>
+  <div class="sub">
+    <span class="pill pill1" id="pillCycle">Semana —/4</span>
+    <span class="pill pill2" id="pillWorkday">Dia útil —/20</span>
+    <span class="pill pill3" id="pillDOW">—</span>
+    <span class="pill pillNo" id="pillMode">Modo: Normal</span>
+    <span class="pill pillNo" id="pillLock">Dia: Aberto</span>
+  </div>
+
+  <div class="nav">
+    <button id="tabHoje" class="active" onclick="UI.show('hoje')">Hoje</button>
+    <button id="tabPainel" onclick="UI.show('painel')">Painel</button>
+    <button id="tabHistorico" onclick="UI.show('historico')">Histórico</button>
+    <button id="tabConfig" onclick="UI.show('config')">Config</button>
+  </div>
+</header>
+
+<main>
+  <!-- HOJE -->
+  <section id="view-hoje">
+    <div class="card">
+      <div class="row space">
+        <div>
+          <div style="font-weight:950" id="todayTitle">Hoje</div>
+          <div class="muted" id="todayInfo"></div>
+          <div class="muted" id="todayMeta"></div>
+        </div>
+        <div class="right">
+          <div class="muted">Progresso</div>
+          <div style="font-weight:950" id="progress">0%</div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="btnFinalize">Finalizar dia</button>
+        <button class="secondary" id="btnUnfinalize">Desbloquear dia</button>
+        <button class="danger" id="btnClear">Limpar registros do dia</button>
+      </div>
+
+      <div class="btns">
+        <button id="btnAll">Marcar tudo</button>
+        <button class="secondary" id="btnNone">Desmarcar tudo</button>
+      </div>
+
+      <div class="btns">
+        <button class="secondary" id="btnExportHoje">Exportar hoje (WhatsApp)</button>
+        <button class="secondary" id="btnExportTudo">Exportar tudo (WhatsApp)</button>
+      </div>
+
+      <div class="banner muted" id="reminderBanner" style="display:none;"></div>
+
+      <div class="muted" style="margin-top:8px;">
+        “Exportar tudo” cria partes (1/2/3…) se ficar muito grande para o WhatsApp.
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:8px;">Tarefas de hoje</div>
+      <div id="tasks"></div>
+      <div class="muted" id="noTasks" style="display:none; margin-top:8px;">
+        Hoje não tem tarefas (apenas Seg–Sex).
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:8px;">Observações do dia</div>
+      <textarea id="notes" rows="4" placeholder="Ex.: faltou produto X, quarto de hóspedes não foi usado, etc."></textarea>
+      <div class="muted" style="margin-top:6px;">Fica salvo neste celular. Exportar por WhatsApp serve como cópia de segurança.</div>
+    </div>
+
+    <div class="card hidden" id="sharePartsCard">
+      <div style="font-weight:950; margin-bottom:8px;">Enviar por WhatsApp (partes)</div>
+      <div class="muted" style="margin-bottom:10px;">Toque em cada parte para enviar. O WhatsApp abrirá com o texto pronto.</div>
+      <div class="btns" id="shareParts"></div>
+    </div>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="view-painel" class="hidden">
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:6px;">Painel de controle</div>
+      <div class="muted" id="panelInfo"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:8px;">Semana atual (Seg–Sex)</div>
+      <div class="muted" style="margin-bottom:8px;">Status com base nos registros de cada dia (e se foi finalizado).</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Dia</th>
+            <th class="right">Status</th>
+            <th class="right">Progresso</th>
+            <th>Finalizado?</th>
+            <th>Última atualização</th>
+          </tr>
+        </thead>
+        <tbody id="weekTable"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:8px;">Últimos 10 dias úteis registrados</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Dia</th>
+            <th class="right">Progresso</th>
+            <th>Finalizado?</th>
+            <th>Obs?</th>
+          </tr>
+        </thead>
+        <tbody id="recentTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section id="view-historico" class="hidden">
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:8px;">Histórico</div>
+      <div class="muted">Escolha uma data para ver. Se o dia estiver finalizado, fica em modo leitura.</div>
+
+      <div style="margin-top:10px;">
+        <div class="muted" style="margin-bottom:6px;">Calendário</div>
+        <input type="date" id="historyDate" />
+      </div>
+
+      <div class="btns">
+        <button class="secondary" id="btnGoDate">Abrir data</button>
+        <button class="secondary" id="btnExportDate">Exportar esta data (WhatsApp)</button>
+        <button class="secondary" id="btnExportRange">Exportar últimos 7 dias úteis (WhatsApp)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row space">
+        <div>
+          <div style="font-weight:950" id="histTitle">Data selecionada</div>
+          <div class="muted" id="histMeta"></div>
+        </div>
+        <div class="right">
+          <div class="muted">Progresso</div>
+          <div style="font-weight:950" id="histProgress">—</div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="secondary" id="btnFinalizeHist">Finalizar esta data</button>
+        <button class="secondary" id="btnUnfinalizeHist">Desbloquear esta data</button>
+      </div>
+
+      <div id="histTasks"></div>
+
+      <div style="font-weight:950; margin:10px 0 6px;">Observações</div>
+      <textarea id="histNotes" rows="4"></textarea>
+      <div class="muted" style="margin-top:6px;">No modo supervisão, tudo fica em modo leitura.</div>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section id="view-config" class="hidden">
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:8px;">Configurações</div>
+
+      <div class="muted" style="margin-bottom:6px;">Data de início do ciclo (Dia útil 1)</div>
+      <input type="date" id="startDate" />
+      <div class="muted" style="margin-top:8px;">
+        Pode começar em qualquer dia da semana. Ex.: se a data for uma quinta, o app mostra as tarefas de quinta nesse dia.
+      </div>
+      <div class="btns">
+        <button class="secondary" id="btnSaveStart">Salvar início do ciclo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:8px;">Modelo da casa + personalização</div>
+      <div class="muted">
+        Escolha um modelo-base por metragem (200 a 700 m²) e, se quiser, personalize sozinho.
+        O modelo de 500 m² foi usado como referência principal.
+      </div>
+
+      <div style="margin-top:10px;">
+        <label class="muted" style="display:block; margin-bottom:6px;">Tamanho da casa</label>
+        <select id="houseSizeSelect" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--line); font-size:14px;">
+          <option value="200">200 m²</option>
+          <option value="300">300 m²</option>
+          <option value="400">400 m²</option>
+          <option value="500">500 m²</option>
+          <option value="600">600 m²</option>
+          <option value="700">700 m²</option>
+        </select>
+      </div>
+
+      <div class="btns">
+        <button class="secondary" id="btnApplyTemplate">Usar modelo selecionado</button>
+        <button class="secondary" id="btnResetCustom">Voltar ao padrão do tamanho escolhido</button>
+      </div>
+
+      <details style="margin-top:12px;">
+        <summary>Editar tarefas manualmente</summary>
+        <div class="muted" style="margin-top:8px;">
+          Escreva <b>uma tarefa por linha</b>. Ao salvar, o app passa a usar sua versão personalizada.
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Tarefas diárias</div>
+          <textarea id="editDaily" rows="7"></textarea>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Segunda-feira</div>
+          <textarea id="editMon" rows="5"></textarea>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Terça-feira</div>
+          <textarea id="editTue" rows="5"></textarea>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Quarta-feira</div>
+          <textarea id="editWed" rows="6"></textarea>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Quinta-feira</div>
+          <textarea id="editThu" rows="5"></textarea>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Sexta-feira</div>
+          <textarea id="editFri" rows="5"></textarea>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Rodízio – Semana 1 (quarta)</div>
+          <textarea id="editRot1" rows="4"></textarea>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Rodízio – Semana 2 (quarta)</div>
+          <textarea id="editRot2" rows="4"></textarea>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Rodízio – Semana 3 (quarta)</div>
+          <textarea id="editRot3" rows="4"></textarea>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">Rodízio – Semana 4 (quarta)</div>
+          <textarea id="editRot4" rows="4"></textarea>
+        </div>
+
+        <div class="btns">
+          <button class="secondary" id="btnSaveCustomModel">Salvar personalizações</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:8px;">Lembrete diário + “auto-export”</div>
+      <div class="muted">
+        Importante: navegadores não garantem lembrete se o app estiver totalmente fechado.
+        Mas, se estiver aberto (ou aberto recentemente), ele alerta no horário e oferece exportar.
+      </div>
+
+      <div style="margin-top:10px;">
+        <label class="muted" style="display:block; margin-bottom:6px;">Horário do lembrete (Seg–Sex)</label>
+        <input type="time" id="reminderTime" />
+      </div>
+
+      <div style="margin-top:10px;">
+        <label class="muted" style="display:flex; gap:10px; align-items:center;">
+          <input type="checkbox" id="reminderEnabled" />
+          Ativar lembrete no horário
+        </label>
+        <label class="muted" style="display:flex; gap:10px; align-items:center; margin-top:8px;">
+          <input type="checkbox" id="autoExportEnabled" />
+          Ao disparar o lembrete, abrir “Exportar hoje” automaticamente
+        </label>
+      </div>
+
+      <div class="btns">
+        <button class="secondary" id="btnSaveReminder">Salvar lembrete</button>
+        <button class="secondary" id="btnAskNotify">Permitir notificações</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:950; margin-bottom:8px;">Modo supervisão</div>
+      <div class="muted">Ativado = modo leitura (não altera checklists/observações). Útil para você conferir.</div>
+
+      <div class="btns">
+        <button class="secondary" id="btnToggleSuper">Ativar / Desativar supervisão</button>
+      </div>
+
+      <details style="margin-top:10px;">
+        <summary>Opcional: definir PIN</summary>
+        <div class="muted" style="margin-top:8px;">Com PIN, só quem souber consegue sair do modo supervisão ou desbloquear dia finalizado.</div>
+        <div style="margin-top:10px;">
+          <div class="muted" style="margin-bottom:6px;">PIN (4–8 dígitos)</div>
+          <input type="password" id="pin" inputmode="numeric" placeholder="ex.: 1234" />
+          <div class="btns">
+            <button class="secondary" id="btnSavePin">Salvar PIN</button>
+            <button class="danger" id="btnClearPin">Remover PIN</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    
+<div class="card">
+  <div style="font-weight:950; margin-bottom:8px;">Backup / Recuperação</div>
+  <div class="muted">
+    O histórico fica salvo no navegador deste celular. Use backup para recuperar em outro aparelho.
+    Recomendado: backup em <b>JSON</b> (mais robusto). O TXT é só para leitura/consulta.
+  </div>
+
+  <div class="btns" style="margin-top:10px;">
+    <button class="secondary" id="btnDownloadAll">Baixar backup (TXT)</button>
+    <button class="secondary" id="btnDownloadJson">Baixar backup (JSON)</button>
+    <button class="secondary" id="btnExportAllFromConfig">Exportar tudo (WhatsApp)</button>
+  </div>
+
+  <details style="margin-top:12px;">
+    <summary>Restaurar backup (JSON)</summary>
+    <div class="muted" style="margin-top:8px;">
+      Selecione um arquivo <span class="mono">.json</span> que você recebeu/salvou (ex.: do WhatsApp).
+      Você pode escolher substituir tudo ou mesclar.
+    </div>
+
+    <div style="margin-top:10px;">
+      <input type="file" id="importFile" accept=".json,application/json" />
+    </div>
+
+    <div class="btns" style="margin-top:10px;">
+      <button class="secondary" id="btnImportMerge">Importar (mesclar)</button>
+      <button class="danger" id="btnImportReplace">Importar (substituir tudo)</button>
+    </div>
+
+    <div class="muted" style="margin-top:8px;">
+      “Mesclar” mantém o que já existe e sobrescreve apenas as datas presentes no backup.
+      “Substituir tudo” apaga o histórico local antes de importar.
+    </div>
+
+    <details style="margin-top:12px;">
+      <summary>Alternativa: colar JSON (se não conseguir anexar arquivo)</summary>
+      <div class="muted" style="margin-top:8px;">Cole aqui o conteúdo do backup JSON e importe.</div>
+      <textarea id="importJsonText" rows="6" placeholder='Cole aqui o JSON do backup...'></textarea>
+      <div class="btns" style="margin-top:10px;">
+        <button class="secondary" id="btnImportPasteMerge">Importar colado (mesclar)</button>
+        <button class="danger" id="btnImportPasteReplace">Importar colado (substituir)</button>
+      </div>
+    </details>
+  </details>
+</div>
+
+  </section>
+</main>
+
+<script>
+  // =========================
+  // DADOS (checklist original)
+  // =========================
+  
+  const HOUSE_TEMPLATES = {
+    200: {
+      daily: [
+        "Abrir janelas","Arrumar camas","Recolher lixo dos banheiros","Limpar pia e fogão",
+        "Limpar bancada da cozinha","Varrer ou aspirar sala e circulação","Passar pano na cozinha",
+        "Conferir banheiro mais usado","Lavar roupa (quando houver)","Estender ou recolher roupas",
+        "Conferir organização geral","Retirar lixo no final do dia","Acender repelentes"
+      ],
+      weekly: {
+        1: { title: "Segunda — Banheiros + Vidros da entrada", tasks: ["Banheiro suíte principal","Lavabo / banheiro social","Vidros da entrada / térreo"] },
+        2: { title: "Terça — Quartos", tasks: ["Quarto principal","Quarto 2","Organizar armários / closet"] },
+        3: { title: "Quarta — Sala + Cozinha", tasks: ["Tirar pó da sala","Aspirar sofá","Passar pano no chão","Limpar rodapés","Organizar cozinha / copa"] },
+        4: { title: "Quinta — Lavanderia + Depósito", tasks: ["Lavar roupas","Passar roupas","Dobrar roupas","Limpar área de serviço","Organizar depósito / sótão pequeno"] },
+        5: { title: "Sexta — Área externa", tasks: ["Lavar varanda / garagem pequena","Limpar quintal","Vidros externos principais"] }
+      },
+      rotation: {
+        1: ["Limpeza profunda banheiro principal","Limpeza detalhada da cozinha"],
+        2: ["Revisar armários","Limpeza profunda do banheiro social"],
+        3: ["Limpar sofá / tapete","Limpar vidros altos"],
+        4: ["Revisão geral da casa"]
+      }
+    },
+
+    300: {
+      daily: [
+        "Abrir janelas","Arrumar camas","Recolher lixo dos banheiros","Limpar pia e fogão",
+        "Limpar bancada da cozinha","Varrer ou aspirar sala e circulação","Passar pano na cozinha",
+        "Conferir banheiros mais usados","Lavar roupa (quando houver)","Estender ou recolher roupas",
+        "Conferir organização geral","Retirar lixo no final do dia","Acender repelentes"
+      ],
+      weekly: {
+        1: { title: "Segunda — Banheiros + Vidros térreo", tasks: ["Banheiro suíte principal","Banheiro quarto 2","Lavabo","Vidros do térreo"] },
+        2: { title: "Terça — Quartos", tasks: ["Quarto principal","Quarto 2","Quarto 3 / hóspedes","Organizar armários / closet"] },
+        3: { title: "Quarta — Sala + Área social", tasks: ["Tirar pó da sala","Aspirar sofás","Passar pano no chão","Limpar rodapés","Organizar área social"] },
+        4: { title: "Quinta — Lavanderia + Apoio", tasks: ["Lavar roupas","Passar roupas","Dobrar roupas","Limpar área de serviço","Organizar depósito / apoio"] },
+        5: { title: "Sexta — Externo", tasks: ["Lavar varanda","Lavar garagem","Limpar quintal","Vidros externos principais"] }
+      },
+      rotation: {
+        1: ["Limpeza profunda banheiro principal","Limpeza profunda cozinha"],
+        2: ["Banheiro hóspedes / social","Organização de armários"],
+        3: ["Sofá / tapetes","Vidros altos"],
+        4: ["Revisão geral da casa","Organização geral"]
+      }
+    },
+
+    400: {
+      daily: [
+        "Abrir janelas","Arrumar camas","Recolher lixo dos banheiros","Limpar pia e fogão",
+        "Limpar bancada da cozinha","Varrer ou aspirar sala e circulação","Passar pano na cozinha",
+        "Conferir banheiros mais usados","Lavar roupa (quando houver)","Estender ou recolher roupas",
+        "Conferir organização geral","Retirar lixo no final do dia","Acender repelentes"
+      ],
+      weekly: {
+        1: { title: "Segunda — Banheiros principais + Vidros térreo", tasks: ["Banheiro suíte principal","Banheiro quarto 2","Banheiro quarto 3","Lavabo","Vidros do térreo"] },
+        2: { title: "Terça — Quartos", tasks: ["Quarto principal","Quarto 2","Quarto 3","Quarto hóspedes / escritório","Organizar closets"] },
+        3: { title: "Quarta — Sala + Gourmet", tasks: ["Tirar pó da sala","Aspirar sofás","Aspirar tapetes","Passar pano no chão","Limpar rodapés","Limpar área gourmet"] },
+        4: { title: "Quinta — Lavanderia + Apoio superior", tasks: ["Lavar roupas","Passar roupas","Dobrar roupas","Limpar área de serviço","Organizar área de apoio / depósito"] },
+        5: { title: "Sexta — Externo + Vidros altos", tasks: ["Lavar garagem","Lavar varanda","Limpar quintal","Vidros externos / altos"] }
+      },
+      rotation: {
+        1: ["Limpeza profunda banheiro principal","Banheiro de hóspedes","Cozinha detalhada"],
+        2: ["Banheiro apoio","Armários da cozinha","Closets"],
+        3: ["Sofá / tapetes","Vidros superiores"],
+        4: ["Revisão geral da casa","Organização geral"]
+      }
+    },
+
+    500: {
+      daily: [
+        "Abrir janelas","Arrumar camas","Recolher lixo dos banheiros","Limpar pia e fogão",
+        "Limpar bancada da cozinha","Varrer ou aspirar sala e circulação","Passar pano na cozinha",
+        "Conferir banheiros mais usados","Lavar roupa (quando houver)","Estender ou recolher roupas",
+        "Conferir organização geral","Retirar lixo no final do dia","Acender repelentes"
+      ],
+      weekly: {
+        1: { title: "Segunda — Banheiros + Vidros térreo", tasks: ["Banheiro suíte casal","Banheiro Lucas","Banheiro Mateus","Lavabo (limpeza normal)","Vidros do térreo"] },
+        2: { title: "Terça — Quartos", tasks: ["Quarto casal","Quarto Lucas","Quarto Mateus","Quarto hóspedes","Organizar closets"] },
+        3: { title: "Quarta — Sala / Gourmet + Vidros 2º andar", tasks: ["Tirar pó da sala","Aspirar sofás","Aspirar tapetes","Passar pano no chão","Limpar rodapés","Limpar área gourmet","Vidros do segundo andar"] },
+        4: { title: "Quinta — Lavanderia + Sótão", tasks: ["Lavar roupas","Passar roupas","Dobrar roupas","Organizar armários","Limpar área de serviço","Limpar e arrumar o sótão"] },
+        5: { title: "Sexta — Áreas externas + Vidros sótão", tasks: ["Lavar garagem","Lavar varanda","Lavar área gourmet (externo)","Limpar quintal traseiro","Vidros do sótão"] }
+      },
+      rotation: {
+        1: ["Banheiro sótão (limpeza completa)","Banheiro hóspedes (limpeza completa)","Limpeza profunda banheiro casal"],
+        2: ["Banheiro piscina (limpeza completa)","Lavabo (limpeza profunda)","Limpeza profunda banheiro Lucas"],
+        3: ["Banheiro empregada (limpeza completa)","Limpeza profunda banheiro Mateus"],
+        4: ["Revisão geral da casa","Organização geral de closets"]
+      }
+    },
+
+    600: {
+      daily: [
+        "Abrir janelas","Arrumar camas","Recolher lixo dos banheiros","Limpar pia e fogão",
+        "Limpar bancada da cozinha","Varrer ou aspirar sala e circulação","Passar pano na cozinha",
+        "Conferir banheiros mais usados","Lavar roupa (quando houver)","Estender ou recolher roupas",
+        "Conferir organização geral","Retirar lixo no final do dia","Acender repelentes"
+      ],
+      weekly: {
+        1: { title: "Segunda — Banheiros principais + Vidros térreo", tasks: ["Banheiro suíte principal","Banheiro quarto 2","Banheiro quarto 3","Lavabo","Banheiro apoio","Vidros do térreo"] },
+        2: { title: "Terça — Quartos + Closets", tasks: ["Quarto principal","Quarto 2","Quarto 3","Quarto 4 / hóspedes","Organizar closets","Revisar rouparia"] },
+        3: { title: "Quarta — Sala + Gourmet + Corredores", tasks: ["Tirar pó da sala","Aspirar sofás","Aspirar tapetes","Passar pano no chão","Limpar rodapés","Limpar área gourmet","Revisar corredor / escada superior","Vidros do segundo andar"] },
+        4: { title: "Quinta — Lavanderia + Sótão / Depósito", tasks: ["Lavar roupas","Passar roupas","Dobrar roupas","Organizar armários","Limpar área de serviço","Limpar e arrumar sótão / depósito"] },
+        5: { title: "Sexta — Externo reforçado", tasks: ["Lavar garagem","Lavar varanda","Lavar área gourmet externa","Limpar quintal","Vidros externos e altos"] }
+      },
+      rotation: {
+        1: ["Banheiros pouco usados (2 unidades)","Limpeza profunda banheiro principal","Cozinha detalhada"],
+        2: ["Banheiros de apoio","Closets / armários","Geladeira / despensa"],
+        3: ["Sofás / tapetes","Vidros superiores","Área de hóspedes"],
+        4: ["Revisão geral da casa","Organização de depósito / rouparia"]
+      }
+    },
+
+    700: {
+      daily: [
+        "Abrir janelas","Arrumar camas","Recolher lixo dos banheiros","Limpar pia e fogão",
+        "Limpar bancada da cozinha","Varrer ou aspirar sala e circulação","Passar pano na cozinha",
+        "Conferir banheiros mais usados","Lavar roupa (quando houver)","Estender ou recolher roupas",
+        "Conferir organização geral","Retirar lixo no final do dia","Acender repelentes"
+      ],
+      weekly: {
+        1: { title: "Segunda — Banheiros principais + Vidros térreo", tasks: ["Banheiro suíte principal","Banheiro quarto 2","Banheiro quarto 3","Banheiro quarto 4","Lavabo","Banheiro apoio","Vidros do térreo"] },
+        2: { title: "Terça — Quartos + Closets", tasks: ["Quarto principal","Quarto 2","Quarto 3","Quarto 4","Quarto hóspedes / escritório","Organizar closets","Rouparia"] },
+        3: { title: "Quarta — Sala / Social / Gourmet", tasks: ["Tirar pó da sala","Aspirar sofás","Aspirar tapetes","Passar pano no chão","Limpar rodapés","Limpar área gourmet","Revisar corredores / escadas","Vidros do segundo andar"] },
+        4: { title: "Quinta — Lavanderia + Sótão / Apoios", tasks: ["Lavar roupas","Passar roupas","Dobrar roupas","Organizar armários","Limpar área de serviço","Limpar e arrumar sótão","Organizar depósitos / apoios"] },
+        5: { title: "Sexta — Externo pesado", tasks: ["Lavar garagem","Lavar varanda","Lavar área gourmet externa","Limpar quintal","Vidros externos / altos","Revisar área de apoio externa"] }
+      },
+      rotation: {
+        1: ["Banheiros pouco usados (2 a 3)","Limpeza profunda banheiro principal","Cozinha detalhada"],
+        2: ["Banheiros de apoio","Closets / rouparia","Geladeira / despensa"],
+        3: ["Sofás / tapetes","Vidros superiores","Área de hóspedes / escritório"],
+        4: ["Revisão geral da casa","Organização de depósitos","Revisão de áreas de circulação"]
+      }
+    }
+  };
+
+  function clone(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+  function normalizeConfig(cfg){
+    const base = clone(HOUSE_TEMPLATES[500]);
+    const out = clone(base);
+    if (!cfg) return out;
+
+    if (Array.isArray(cfg.daily)) out.daily = cfg.daily.filter(Boolean);
+    if (cfg.weekly){
+      [1,2,3,4,5].forEach(d => {
+        if (cfg.weekly[d]){
+          out.weekly[d].title = cfg.weekly[d].title || out.weekly[d].title;
+          out.weekly[d].tasks = Array.isArray(cfg.weekly[d].tasks) ? cfg.weekly[d].tasks.filter(Boolean) : out.weekly[d].tasks;
+        }
+      });
+    }
+    if (cfg.rotation){
+      [1,2,3,4].forEach(w => {
+        if (Array.isArray(cfg.rotation[w])) out.rotation[w] = cfg.rotation[w].filter(Boolean);
+      });
+    }
+    return out;
+  }
+
+  function getSelectedHouseSize(){
+    return parseInt(localStorage.getItem(LS.houseSize) || "500", 10);
+  }
+
+  function setSelectedHouseSize(size){
+    localStorage.setItem(LS.houseSize, String(size));
+  }
+
+  function buildHouseTemplate(size){
+    return normalizeConfig(HOUSE_TEMPLATES[size] || HOUSE_TEMPLATES[500]);
+  }
+
+  function getCustomCfg(){
+    const raw = localStorage.getItem(LS.customCfg);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+
+  function setCustomCfg(cfg){
+    localStorage.setItem(LS.customCfg, JSON.stringify(cfg));
+  }
+
+  function clearCustomCfg(){
+    localStorage.removeItem(LS.customCfg);
+  }
+
+  function getActiveConfig(){
+    const custom = getCustomCfg();
+    if (custom) return normalizeConfig(custom);
+    return buildHouseTemplate(getSelectedHouseSize());
+  }
+
+
+  // =========================
+  // STORAGE KEYS
+  // =========================
+  const LS = {
+    start: "casa.startDate.v4",
+    pin: "casa.super.pin",
+    super: "casa.super.enabled",
+    dayState: (iso) => `casa.state.${iso}`,
+    dayNotes: (iso) => `casa.notes.${iso}`,
+    dayUpdated: (iso) => `casa.updated.${iso}`,
+    dayLocked: (iso) => `casa.locked.${iso}`,
+    dayExported: (iso) => `casa.exported.${iso}`,
+    reminderTime: "casa.reminder.time",
+    reminderEnabled: "casa.reminder.enabled",
+    autoExportEnabled: "casa.reminder.autoexport",
+    houseSize: "casa.houseSize",
+    customCfg: "casa.customCfg"
+  };
+
+  // =========================
+  // HELPERS
+  // =========================
+  function isoDate(d){
+    // IMPORTANT: use LOCAL date (not UTC) to avoid shifting the day in Brazil time.
+    const x = new Date(d);
+    const y = x.getFullYear();
+    const m = String(x.getMonth()+1).padStart(2,"0");
+    const day = String(x.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function dateFromISO(iso){
+    // Parse YYYY-MM-DD as LOCAL date (avoids UTC shifting)
+    const [y,m,d] = (iso || "").split("-").map(n => parseInt(n,10));
+    return new Date(y, (m||1)-1, d||1);
+  }
+  function nowIso(){ return new Date().toISOString(); }
+  function isWeekday(d){ const dow = d.getDay(); return dow>=1 && dow<=5; }
+  function dowLabel(d){ return ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][d.getDay()]; }
+
+  function loadStartDate(){
+    const v = localStorage.getItem(LS.start);
+    if (v) return v;
+    const today = isoDate(new Date());
+    localStorage.setItem(LS.start, today);
+    return today;
+  }
+
+  function weekdayIndexInclusive(startIso, endIso){
+    const s = new Date(startIso); const e = new Date(endIso);
+    s.setHours(0,0,0,0); e.setHours(0,0,0,0);
+    if (e < s) return -weekdayIndexInclusive(endIso, startIso);
+    let count = 0; const cur = new Date(s);
+    while (cur <= e) { if (isWeekday(cur)) count++; cur.setDate(cur.getDate()+1); }
+    return count;
+  }
+
+  function workdayNumberInCycle(dateIso, startIso){
+    const t = new Date(dateIso);
+    if (!isWeekday(t)) return null;
+    const idx = weekdayIndexInclusive(startIso, dateIso);
+    const mod = ((idx - 1) % 20 + 20) % 20;
+    return mod + 1;
+  }
+  function cycleWeekFromWorkday(workdayN){ return Math.floor((workdayN - 1) / 5) + 1; }
+
+  function tasksForDate(dateIso, startIso){
+    const d = dateFromISO(dateIso);
+    if (!isWeekday(d)) return { title:"Fim de semana", tasks:[], workdayN:null, cycleWeek:null };
+    const dow = d.getDay();
+    const cfg = getActiveConfig();
+    const bucket = cfg.weekly[dow];
+    const tasks = [...cfg.daily, ...((bucket && bucket.tasks) ? bucket.tasks : [])];
+    const wdN = workdayNumberInCycle(dateIso, startIso);
+    const cWeek = cycleWeekFromWorkday(wdN);
+    if (dow===3 && cfg.rotation[cWeek]) tasks.push(...cfg.rotation[cWeek]);
+    return { title: (bucket && bucket.title) || "Dia útil", tasks: Array.from(new Set(tasks)), workdayN: wdN, cycleWeek: cWeek, dow };
+  }
+
+  function loadDayState(dateIso){
+    const raw = localStorage.getItem(LS.dayState(dateIso));
+    if (!raw) return {};
+    try { return JSON.parse(raw); } catch { return {}; }
+  }
+  function saveDayState(dateIso, state){
+    localStorage.setItem(LS.dayState(dateIso), JSON.stringify(state));
+    localStorage.setItem(LS.dayUpdated(dateIso), nowIso());
+  }
+  function loadNotes(dateIso){ return localStorage.getItem(LS.dayNotes(dateIso)) || ""; }
+  function saveNotes(dateIso, txt){
+    localStorage.setItem(LS.dayNotes(dateIso), txt);
+    localStorage.setItem(LS.dayUpdated(dateIso), nowIso());
+  }
+  function loadUpdated(dateIso){ return localStorage.getItem(LS.dayUpdated(dateIso)) || ""; }
+
+  function isLocked(dateIso){ return localStorage.getItem(LS.dayLocked(dateIso)) === "1"; }
+  function setLocked(dateIso, on){
+    localStorage.setItem(LS.dayLocked(dateIso), on ? "1" : "0");
+    localStorage.setItem(LS.dayUpdated(dateIso), nowIso());
+  }
+
+  function markExported(dateIso){ localStorage.setItem(LS.dayExported(dateIso), "1"); }
+  function isExported(dateIso){ return localStorage.getItem(LS.dayExported(dateIso)) === "1"; }
+
+  function pct(list, state){
+    const total = list.length;
+    const done = list.filter(t => state[t]).length;
+    const p = total ? Math.round((done/total)*100) : 0;
+    return { total, done, p };
+  }
+
+  function isSupervision(){ return localStorage.getItem(LS.super) === "1"; }
+  function setSupervision(on){ localStorage.setItem(LS.super, on ? "1" : "0"); }
+  function getPin(){ return localStorage.getItem(LS.pin) || ""; }
+  function setPin(v){ localStorage.setItem(LS.pin, v || ""); }
+
+  function listSavedDates(){
+    const dates = new Set();
+    for (let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if (!k) continue;
+      const m1 = k.match(/^casa\.state\.(\d{4}-\d{2}-\d{2})$/);
+      const m2 = k.match(/^casa\.notes\.(\d{4}-\d{2}-\d{2})$/);
+      const m3 = k.match(/^casa\.updated\.(\d{4}-\d{2}-\d{2})$/);
+      const m4 = k.match(/^casa\.locked\.(\d{4}-\d{2}-\d{2})$/);
+      if (m1) dates.add(m1[1]);
+      if (m2) dates.add(m2[1]);
+      if (m3) dates.add(m3[1]);
+      if (m4) dates.add(m4[1]);
+    }
+    return Array.from(dates).sort();
+  }
+  function lastNDatesWorkdays(n){
+    const saved = listSavedDates().sort().reverse();
+    const out = [];
+    for (const d of saved){
+      const dt = dateFromISO(d);
+      if (!isWeekday(dt)) continue;
+      out.push(d);
+      if (out.length >= n) break;
+    }
+    return out;
+  }
+  function computeLastWorkdays(fromIso, n){
+    const out = [];
+    const d = dateFromISO(fromIso);
+    d.setHours(0,0,0,0);
+    while (out.length < n){
+      if (isWeekday(d)) out.push(isoDate(d));
+      d.setDate(d.getDate()-1);
+    }
+    return out;
+  }
+
+  // =========================
+  // EXPORT / SHARE
+  // =========================
+  function formatDayBlock(dateIso, startIso){
+    const info = tasksForDate(dateIso, startIso);
+    const state = loadDayState(dateIso);
+    const notes = loadNotes(dateIso);
+    const pr = pct(info.tasks, state);
+    const updated = loadUpdated(dateIso);
+    const locked = isLocked(dateIso);
+
+    const lines = [];
+    lines.push(`📅 ${dateIso} (${dowLabel(dateFromISO(dateIso))})`);
+    if (info.workdayN) lines.push(`Ciclo: Semana ${info.cycleWeek}/4 • Dia útil ${info.workdayN}/20`);
+    lines.push(`Tema: ${info.title}`);
+    lines.push(`Progresso: ${pr.p}% (${pr.done}/${pr.total})`);
+    lines.push(`Finalizado: ${locked ? "SIM" : "NÃO"}`);
+    if (updated) lines.push(`Atualizado: ${updated}`);
+    lines.push("");
+    lines.push("Tarefas:");
+    info.tasks.forEach(t => lines.push(`${state[t] ? "✅" : "⬜"} ${t}`));
+    lines.push("");
+    lines.push("Observações:");
+    lines.push(notes ? notes : "(sem observações)");
+    lines.push("—".repeat(28));
+    return lines.join("\n");
+  }
+
+  function formatExportAll(startIso){
+    const dates = listSavedDates().sort();
+    const lines = [];
+    lines.push("🏠 Checklist da Casa – Exportação completa");
+    lines.push(`Início do ciclo: ${startIso}`);
+    lines.push(`Gerado em: ${new Date().toISOString()}`);
+    lines.push("=".repeat(28));
+    lines.push("");
+    if (!dates.length){ lines.push("(Sem registros ainda)"); return lines.join("\n"); }
+    dates.forEach(d => lines.push(formatDayBlock(d, startIso), ""));
+    return lines.join("\n");
+  }
+
+  function formatExportRange(dates, startIso, title){
+    const lines = [];
+    lines.push(`🏠 Checklist da Casa – ${title}`);
+    lines.push(`Início do ciclo: ${startIso}`);
+    lines.push(`Gerado em: ${new Date().toISOString()}`);
+    lines.push("=".repeat(28));
+    lines.push("");
+    dates.sort().forEach(d => lines.push(formatDayBlock(d, startIso), ""));
+    return lines.join("\n");
+  }
+
+  function chunkText(txt, maxLen=3500){
+    const chunks = [];
+    let cur = "";
+    const lines = txt.split("\n");
+    for (const line of lines){
+      if ((cur + line + "\n").length > maxLen){
+        chunks.push(cur.trimEnd());
+        cur = "";
+      }
+      cur += line + "\n";
+    }
+    if (cur.trim().length) chunks.push(cur.trimEnd());
+    return chunks;
+  }
+
+  async function shareText(txt){
+    if (navigator.share){
+      try { await navigator.share({ text: txt }); return true; } catch(e){}
+    }
+    const url = "https://wa.me/?text=" + encodeURIComponent(txt);
+    window.open(url, "_blank");
+    return true;
+  }
+
+  function showShareParts(chunks, prefixTitle="Exportação"){
+    const card = document.getElementById("sharePartsCard");
+    const wrap = document.getElementById("shareParts");
+    wrap.innerHTML = "";
+    if (chunks.length <= 1){ card.classList.add("hidden"); return; }
+    card.classList.remove("hidden");
+    chunks.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "secondary";
+      btn.textContent = `Enviar parte ${idx+1}/${chunks.length}`;
+      btn.onclick = () => shareText(`(${prefixTitle} – parte ${idx+1}/${chunks.length})\n\n` + c);
+      wrap.appendChild(btn);
+    });
+  }
+
+  function downloadText(filename, txt){
+    const blob = new Blob([txt], {type:"text/plain;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  
+  
+  function buildBackupObject(){
+    const startIso = loadStartDate();
+    const dates = listSavedDates().sort();
+    const records = {};
+    dates.forEach(d => {
+      records[d] = {
+        state: loadDayState(d),
+        notes: loadNotes(d),
+        updated: loadUpdated(d),
+        locked: isLocked(d),
+        exported: isExported(d)
+      };
+    });
+    return {
+      schema: "checklist-casa-backup",
+      version: 1,
+      generated_at: new Date().toISOString(),
+      start_date: startIso,
+      house_size: getSelectedHouseSize(),
+      custom_config: getCustomCfg(),
+      records
+    };
+  }
+
+  function exportBackupJSON(){
+    return JSON.stringify(buildBackupObject(), null, 2);
+  }
+
+  function clearAllLocalData(){
+    // Removes all keys that belong to this app (casa.*)
+    const keys = [];
+    for (let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if (k && k.startsWith("casa.")) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+  }
+
+  function applyBackupObject(obj, mode /* 'merge'|'replace' */){
+    if (!obj || obj.schema !== "checklist-casa-backup" || !obj.records){
+      alert("Arquivo inválido: não parece ser um backup do checklist.");
+      return false;
+    }
+
+    if (mode === "replace"){
+      clearAllLocalData();
+    }
+
+    // Restore start date / size / custom config
+    if (obj.start_date){
+      localStorage.setItem(LS.start, obj.start_date);
+    } else {
+      loadStartDate();
+    }
+    if (obj.house_size){ localStorage.setItem(LS.houseSize, String(obj.house_size)); }
+    if (obj.custom_config){ localStorage.setItem(LS.customCfg, JSON.stringify(obj.custom_config)); }
+
+    const recs = obj.records || {};
+    Object.keys(recs).forEach(dateIso => {
+      const r = recs[dateIso] || {};
+      // State
+      if (r.state) localStorage.setItem(LS.dayState(dateIso), JSON.stringify(r.state));
+      // Notes
+      if (typeof r.notes === "string") localStorage.setItem(LS.dayNotes(dateIso), r.notes);
+      // Updated
+      if (typeof r.updated === "string" && r.updated) localStorage.setItem(LS.dayUpdated(dateIso), r.updated);
+      // Locked
+      if (r.locked === true) localStorage.setItem(LS.dayLocked(dateIso), "1");
+      if (r.locked === false) localStorage.setItem(LS.dayLocked(dateIso), "0");
+      // Exported
+      if (r.exported === true) localStorage.setItem(LS.dayExported(dateIso), "1");
+      if (r.exported === false) localStorage.removeItem(LS.dayExported(dateIso));
+    });
+
+    return true;
+  }
+
+  async function shareBackupJSONFile(){
+    const jsonTxt = exportBackupJSON();
+    const blob = new Blob([jsonTxt], {type:"application/json;charset=utf-8"});
+    const filename = "backup_checklist_casa.json";
+    let file = null;
+
+    try{
+      file = new File([blob], filename, {type:"application/json;charset=utf-8"});
+    }catch(e){
+      file = null;
+    }
+
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share){
+      try{
+        await navigator.share({
+          title: "Backup do Checklist da Casa",
+          text: "Backup completo do checklist (histórico) em JSON.",
+          files: [file]
+        });
+        return { ok:true, method:"share-json-file" };
+      }catch(e){
+        // cancelado ou falhou
+      }
+    }
+
+    // fallback: download
+    downloadText(filename, jsonTxt);
+    alert("Seu navegador não permitiu enviar o JSON como anexo automaticamente. Eu baixei o backup (.json) para você anexar no WhatsApp manualmente.");
+    return { ok:false, method:"download-json" };
+  }
+
+  async function shareBackupFile(startIso){
+    // Mantido por compatibilidade: envia backup completo.
+    // Preferência: JSON (restaurável). Depois TXT (legível).
+    const r = await shareBackupJSONFile();
+    if (r && r.ok) return r;
+
+    // Fallback: TXT
+    const txt = formatExportAll(startIso);
+    const blob = new Blob([txt], {type:"text/plain;charset=utf-8"});
+    const filename = "backup_checklist_casa.txt";
+    let file = null;
+    try{
+      file = new File([blob], filename, {type:"text/plain;charset=utf-8"});
+    }catch(e){
+      file = null;
+    }
+
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share){
+      try{
+        await navigator.share({
+          title: "Backup do Checklist da Casa (TXT)",
+          text: "Backup completo do checklist (histórico) em TXT.",
+          files: [file]
+        });
+        return { ok:true, method:"share-txt-file" };
+      }catch(e){
+        // fall through
+      }
+    }
+
+    downloadText(filename, txt);
+    alert("Backup TXT baixado (.txt).");
+    return { ok:false, method:"download-txt" };
+  }
+
+  // =========================
+  // REMINDER (best-effort)
+  // =========================
+  function getReminderTime(){ return localStorage.getItem(LS.reminderTime) || "18:00"; }
+  function getReminderEnabled(){ return localStorage.getItem(LS.reminderEnabled) === "1"; }
+  function getAutoExportEnabled(){ return localStorage.getItem(LS.autoExportEnabled) === "1"; }
+
+  function minutesNow(){
+    const d = new Date();
+    return d.getHours()*60 + d.getMinutes();
+  }
+  function parseTimeToMinutes(hhmm){
+    const m = (hhmm || "18:00").match(/^(\d{2}):(\d{2})$/);
+    if (!m) return 18*60;
+    return parseInt(m[1],10)*60 + parseInt(m[2],10);
+  }
+
+  function maybeNotify(txt){
+    if ("Notification" in window && Notification.permission === "granted"){
+      try { new Notification("Checklist da Casa", { body: txt }); } catch(e){}
+    }
+  }
+
+  async function askNotificationPermission(){
+    if (!("Notification" in window)) { alert("Este navegador não suporta notificações."); return; }
+    const p = await Notification.requestPermission();
+    alert(p === "granted" ? "Notificações permitidas." : "Notificações não permitidas.");
+  }
+
+  function reminderLoop(){
+    // Runs while the page is open
+    setInterval(async () => {
+      if (!getReminderEnabled()) return;
+      const todayIso = isoDate(new Date());
+      const today = dateFromISO(todayIso);
+      if (!isWeekday(today)) return;
+
+      const tMin = parseTimeToMinutes(getReminderTime());
+      const nMin = minutesNow();
+
+      // if now is within the minute of reminder, and not exported yet today:
+      if (nMin === tMin && !isExported(todayIso)) {
+        maybeNotify("Hora de exportar o checklist de hoje.");
+        if (getAutoExportEnabled()) {
+          // auto open share
+          const startIso = loadStartDate();
+          const txt = formatExportRange([todayIso], startIso, "Exportação do dia");
+          await shareText(txt);
+          markExported(todayIso);
+          renderToday();
+        } else {
+          // show banner with action
+          showReminderBanner(true);
+        }
+      }
+    }, 20000); // every 20s
+  }
+
+  function showReminderBanner(show){
+    const banner = document.getElementById("reminderBanner");
+    if (!banner) return;
+    if (!show) { banner.style.display = "none"; return; }
+    const todayIso = isoDate(new Date());
+    banner.style.display = "block";
+    banner.innerHTML = `⏰ Lembrete: exportar o checklist de hoje. <b>Use “Exportar hoje (WhatsApp)”</b> para criar a cópia de segurança.`;
+    // Also notify once
+    maybeNotify("Lembrete: exportar o checklist de hoje.");
+  }
+
+  function maybeShowLateReminder(){
+    // If user opens app after reminder time and still not exported today, show banner
+    if (!getReminderEnabled()) return;
+    const todayIso = isoDate(new Date());
+    const today = dateFromISO(todayIso);
+    if (!isWeekday(today)) return;
+    const tMin = parseTimeToMinutes(getReminderTime());
+    if (minutesNow() > tMin && !isExported(todayIso)) showReminderBanner(true);
+    else showReminderBanner(false);
+  }
+
+  // =========================
+  // UI NAV
+  // =========================
+  const UI = {
+    show(view){
+      ["hoje","painel","historico","config"].forEach(v =>
+        document.getElementById("view-"+v).classList.toggle("hidden", v!==view)
+      );
+      document.getElementById("tabHoje").classList.toggle("active", view==="hoje");
+      document.getElementById("tabPainel").classList.toggle("active", view==="painel");
+      document.getElementById("tabHistorico").classList.toggle("active", view==="historico");
+      document.getElementById("tabConfig").classList.toggle("active", view==="config");
+
+      if (view==="painel") renderPanel();
+      if (view==="historico") renderHistory();
+      if (view==="config") renderConfig();
+      if (view==="hoje") renderToday();
+    }
+  };
+  window.UI = UI;
+
+  // =========================
+  // LOCK / SUPERVISION FLOWS
+  // =========================
+  function requirePinIfSet(){
+    const pin = getPin();
+    if (!pin) return true;
+    const entered = prompt("Digite o PIN:");
+    if (entered !== pin){
+      alert("PIN incorreto.");
+      return false;
+    }
+    return true;
+  }
+
+  function toggleSupervisionFlow(){
+    const currently = isSupervision();
+    if (currently){
+      if (!requirePinIfSet()) return;
+      setSupervision(false);
+      alert("Modo supervisão DESATIVADO.");
+    } else {
+      setSupervision(true);
+      alert("Modo supervisão ATIVADO.");
+    }
+    renderToday();
+  }
+
+  function finalizeDay(dateIso){
+    // Mark locked and also mark exported? (not necessarily)
+    setLocked(dateIso, true);
+  }
+
+  function unfinalizeDay(dateIso){
+    if (!requirePinIfSet()) return;
+    setLocked(dateIso, false);
+  }
+
+  // =========================
+  // HOJE
+  // =========================
+  function renderToday(){
+    const todayIso = isoDate(new Date());
+    const startIso = loadStartDate();
+    const today = dateFromISO(todayIso);
+
+    document.getElementById("pillDOW").textContent = dowLabel(today);
+
+    const info = tasksForDate(todayIso, startIso);
+    const list = info.tasks || [];
+    const state = loadDayState(todayIso);
+
+    // pills for cycle
+    if (info.workdayN == null) {
+      document.getElementById("pillWorkday").textContent = `Dia útil —/20`;
+      document.getElementById("pillCycle").textContent = `Semana —/4`;
+    } else {
+      document.getElementById("pillWorkday").textContent = `Dia útil ${info.workdayN}/20`;
+      document.getElementById("pillCycle").textContent = `Semana ${info.cycleWeek}/4`;
+    }
+
+    const superOn = isSupervision();
+    const locked = isLocked(todayIso);
+    const editable = !superOn && !locked;
+
+    // mode pills
+    document.getElementById("pillMode").textContent = `Modo: ${superOn ? "Supervisão" : "Normal"}`;
+    document.getElementById("pillMode").className = "pill " + (superOn ? "pillOk" : "pillNo");
+
+    document.getElementById("pillLock").textContent = `Dia: ${locked ? "Finalizado" : "Aberto"}`;
+    document.getElementById("pillLock").className = "pill " + (locked ? "pillOk" : "pillNo");
+
+    document.getElementById("todayTitle").textContent = `Hoje (${info.title})`;
+    document.getElementById("todayInfo").textContent = `Data: ${todayIso} • Início do ciclo: ${startIso}`;
+    document.getElementById("todayMeta").textContent = loadUpdated(todayIso) ? `Última atualização: ${loadUpdated(todayIso)}` : "";
+
+    // tasks list
+    const tasksDiv = document.getElementById("tasks");
+    const noTasks = document.getElementById("noTasks");
+    tasksDiv.innerHTML = "";
+
+    if (!list.length) {
+      noTasks.style.display = "block";
+    } else {
+      noTasks.style.display = "none";
+      list.forEach((t) => {
+        const checked = !!state[t];
+        const label = document.createElement("label");
+        label.className = "item";
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? "checked": ""} ${editable ? "" : "disabled"}/>
+          <div><div style="font-weight:900">${t}</div></div>
+        `;
+        const cb = label.querySelector("input");
+        cb.addEventListener("change", (e) => {
+          if (!editable) return;
+          state[t] = e.target.checked;
+          saveDayState(todayIso, state);
+          renderToday();
+        });
+        tasksDiv.appendChild(label);
+      });
+    }
+
+    // notes
+    const notes = document.getElementById("notes");
+    notes.value = loadNotes(todayIso);
+    notes.disabled = !editable;
+    notes.oninput = () => { if (editable) saveNotes(todayIso, notes.value); };
+
+    // progress
+    const pr = pct(list, state);
+    document.getElementById("progress").textContent = `${pr.p}% (${pr.done}/${pr.total})`;
+
+    // buttons
+    document.getElementById("btnAll").disabled = !editable || !list.length;
+    document.getElementById("btnNone").disabled = !editable || !list.length;
+    document.getElementById("btnClear").disabled = superOn; // allow clear only if not supervision (but if locked, keep disabled)
+    if (locked) document.getElementById("btnClear").disabled = true;
+
+    document.getElementById("btnFinalize").disabled = superOn || locked;
+    document.getElementById("btnUnfinalize").disabled = superOn || !locked;
+
+    document.getElementById("btnFinalize").onclick = async () => {
+      // Optional: export first?
+      const doExport = confirm("Finalizar dia agora? (Opcional: OK = finalizar e exportar hoje; Cancelar = só finalizar)");
+      finalizeDay(todayIso);
+      if (doExport){
+        const txt = formatExportRange([todayIso], startIso, "Exportação do dia");
+        await shareText(txt);
+        markExported(todayIso);
+        await shareBackupFile(startIso);
+      }
+      renderToday();
+    };
+
+    document.getElementById("btnUnfinalize").onclick = () => {
+      unfinalizeDay(todayIso);
+      renderToday();
+    };
+
+    document.getElementById("btnAll").onclick = () => {
+      list.forEach(t => state[t] = true);
+      saveDayState(todayIso, state);
+      renderToday();
+    };
+    document.getElementById("btnNone").onclick = () => {
+      list.forEach(t => state[t] = false);
+      saveDayState(todayIso, state);
+      renderToday();
+    };
+    document.getElementById("btnClear").onclick = () => {
+      if (!confirm("Tem certeza? Isso apaga marcações e observações de hoje.")) return;
+      localStorage.removeItem(LS.dayState(todayIso));
+      localStorage.removeItem(LS.dayNotes(todayIso));
+      localStorage.removeItem(LS.dayUpdated(todayIso));
+      localStorage.removeItem(LS.dayLocked(todayIso));
+      localStorage.removeItem(LS.dayExported(todayIso));
+      renderToday();
+    };
+
+    // export buttons
+    document.getElementById("btnExportHoje").onclick = async () => {
+      const txt = formatExportRange([todayIso], startIso, "Exportação do dia");
+      await shareText(txt);
+      markExported(todayIso);
+      renderToday();
+    };
+
+    document.getElementById("btnExportTudo").onclick = async () => {
+      const txt = formatExportAll(startIso);
+      const chunks = chunkText(txt, 3500);
+      showShareParts(chunks, "Exportação completa");
+      if (chunks.length === 1) await shareText(txt);
+      // do not mark all as exported; only today will be marked separately
+    };
+
+    maybeShowLateReminder();
+  }
+
+  // =========================
+  // PAINEL
+  // =========================
+  function renderPanel(){
+    const startIso = loadStartDate();
+    const todayIso = isoDate(new Date());
+    document.getElementById("panelInfo").textContent =
+      `Início do ciclo: ${startIso} • Hoje: ${todayIso} • Registros: ${listSavedDates().length}`;
+
+    const today = dateFromISO(todayIso);
+    const dow = today.getDay();
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - ((dow+6)%7));
+    monday.setHours(0,0,0,0);
+
+    const tbody = document.getElementById("weekTable");
+    tbody.innerHTML = "";
+    for (let i=0;i<5;i++){
+      const d = new Date(monday);
+      d.setDate(monday.getDate()+i);
+      const dIso = isoDate(d);
+      const info = tasksForDate(dIso, startIso);
+      const st = loadDayState(dIso);
+      const pr = pct(info.tasks, st);
+      const upd = loadUpdated(dIso);
+      const locked = isLocked(dIso);
+      const status = (pr.total===0) ? "—" : (pr.p===100 ? "✅ Concluído" : (pr.done>0 ? "🟨 Em andamento" : "⬜ Não iniciado"));
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><span class="mono">${dIso}</span> <span class="muted">(${dowLabel(d)})</span></td>
+        <td class="right">${status}</td>
+        <td class="right">${pr.total?`${pr.p}% (${pr.done}/${pr.total})`:"—"}</td>
+        <td>${locked ? "✅" : ""}</td>
+        <td class="small">${upd || ""}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    const recent = lastNDatesWorkdays(10);
+    const tbody2 = document.getElementById("recentTable");
+    tbody2.innerHTML = "";
+    if (!recent.length){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="5" class="muted">Sem registros ainda.</td>`;
+      tbody2.appendChild(tr);
+      return;
+    }
+    recent.forEach(dIso => {
+      const info = tasksForDate(dIso, startIso);
+      const st = loadDayState(dIso);
+      const notes = loadNotes(dIso);
+      const pr = pct(info.tasks, st);
+      const locked = isLocked(dIso);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="mono">${dIso}</td>
+        <td>${info.title}</td>
+        <td class="right">${pr.total?`${pr.p}% (${pr.done}/${pr.total})`:"—"}</td>
+        <td>${locked ? "✅" : ""}</td>
+        <td>${notes && notes.trim().length ? "📝" : ""}</td>
+      `;
+      tbody2.appendChild(tr);
+    });
+  }
+
+  // =========================
+  // HISTÓRICO
+  // =========================
+  let historySelected = null;
+
+  function renderHistory(){
+    const todayIso = isoDate(new Date());
+    const input = document.getElementById("historyDate");
+    if (!input.value) input.value = todayIso;
+    historySelected = input.value;
+
+    document.getElementById("btnGoDate").onclick = () => {
+      historySelected = input.value;
+      renderHistoryDetail(historySelected);
+    };
+
+    document.getElementById("btnExportDate").onclick = async () => {
+      const startIso = loadStartDate();
+      const d = input.value;
+      const txt = formatExportRange([d], startIso, "Exportação do dia");
+      await shareText(txt);
+      markExported(d);
+    };
+
+    document.getElementById("btnExportRange").onclick = async () => {
+      const startIso = loadStartDate();
+      const saved = lastNDatesWorkdays(7);
+      const dates = saved.length ? saved : computeLastWorkdays(todayIso, 7);
+      const txt = formatExportRange(dates, startIso, "Últimos 7 dias úteis");
+      const chunks = chunkText(txt, 3500);
+      showShareParts(chunks, "Últimos 7 dias úteis");
+      if (chunks.length === 1) await shareText(txt);
+      UI.show("hoje");
+    };
+
+    renderHistoryDetail(historySelected);
+  }
+
+  function renderHistoryDetail(dateIso){
+    const startIso = loadStartDate();
+    const superOn = isSupervision();
+    const locked = isLocked(dateIso);
+    const editable = !superOn && !locked;
+
+    const info = tasksForDate(dateIso, startIso);
+    const list = info.tasks || [];
+    const state = loadDayState(dateIso);
+
+    document.getElementById("histTitle").textContent = `Data: ${dateIso} (${dowLabel(dateFromISO(dateIso))})`;
+    document.getElementById("histMeta").textContent =
+      info.workdayN ? `Tema: ${info.title} • Semana ${info.cycleWeek}/4 • Dia útil ${info.workdayN}/20 • Finalizado: ${locked?"SIM":"NÃO"} • Atualizado: ${loadUpdated(dateIso) || "—"}`
+                   : `Tema: ${info.title} • Finalizado: ${locked?"SIM":"NÃO"} • Atualizado: ${loadUpdated(dateIso) || "—"}`;
+
+    const pr = pct(list, state);
+    document.getElementById("histProgress").textContent = list.length ? `${pr.p}% (${pr.done}/${pr.total})` : "—";
+
+    // finalize buttons
+    document.getElementById("btnFinalizeHist").disabled = superOn || locked;
+    document.getElementById("btnUnfinalizeHist").disabled = superOn || !locked;
+
+    document.getElementById("btnFinalizeHist").onclick = async () => {
+      const doExport = confirm("Finalizar esta data? (OK = finalizar e exportar; Cancelar = só finalizar)");
+      finalizeDay(dateIso);
+      if (doExport){
+        const txt = formatExportRange([dateIso], startIso, "Exportação do dia");
+        await shareText(txt);
+        markExported(dateIso);
+        await shareBackupFile(startIso);
+      }
+      renderHistoryDetail(dateIso);
+    };
+
+    document.getElementById("btnUnfinalizeHist").onclick = () => {
+      unfinalizeDay(dateIso);
+      renderHistoryDetail(dateIso);
+    };
+
+    const wrap = document.getElementById("histTasks");
+    wrap.innerHTML = "";
+    if (!list.length){
+      wrap.innerHTML = `<div class="muted">Sem tarefas (fim de semana).</div>`;
+    } else {
+      list.forEach((t) => {
+        const checked = !!state[t];
+        const label = document.createElement("label");
+        label.className = "item";
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? "checked": ""} ${editable ? "" : "disabled"}/>
+          <div><div style="font-weight:900">${t}</div></div>
+        `;
+        const cb = label.querySelector("input");
+        cb.addEventListener("change", (e) => {
+          if (!editable) return;
+          state[t] = e.target.checked;
+          saveDayState(dateIso, state);
+          renderHistoryDetail(dateIso);
+        });
+        wrap.appendChild(label);
+      });
+    }
+
+    const notes = document.getElementById("histNotes");
+    notes.value = loadNotes(dateIso);
+    notes.disabled = !editable;
+    notes.oninput = () => { if (editable) saveNotes(dateIso, notes.value); };
+  }
+
+  // =========================
+  // CONFIG
+  // =========================
+  function renderConfig(){
+    document.getElementById("startDate").value = loadStartDate();
+    document.getElementById("btnSaveStart").onclick = () => {
+      const v = document.getElementById("startDate").value;
+      if (v) { localStorage.setItem(LS.start, v); renderToday(); }
+    };
+
+    document.getElementById("btnToggleSuper").onclick = () => toggleSupervisionFlow();
+
+    // PIN
+    document.getElementById("pin").value = getPin();
+    document.getElementById("btnSavePin").onclick = () => {
+      const v = (document.getElementById("pin").value || "").trim();
+      if (v && !/^\d{4,8}$/.test(v)) { alert("PIN deve ter 4 a 8 dígitos."); return; }
+      setPin(v);
+      alert(v ? "PIN salvo." : "PIN removido.");
+    };
+    document.getElementById("btnClearPin").onclick = () => {
+      setPin("");
+      document.getElementById("pin").value = "";
+      alert("PIN removido.");
+    };
+
+    // House model + customization
+    const sizeSelect = document.getElementById("houseSizeSelect");
+    if (sizeSelect) sizeSelect.value = String(getSelectedHouseSize());
+
+    function arrToText(arr){ return (arr || []).join("\n"); }
+    function textToArr(v){ return String(v || "").split("\n").map(x => x.trim()).filter(Boolean); }
+
+    function fillEditor(cfg){
+      document.getElementById("editDaily").value = arrToText(cfg.daily);
+      document.getElementById("editMon").value = arrToText(cfg.weekly[1].tasks);
+      document.getElementById("editTue").value = arrToText(cfg.weekly[2].tasks);
+      document.getElementById("editWed").value = arrToText(cfg.weekly[3].tasks);
+      document.getElementById("editThu").value = arrToText(cfg.weekly[4].tasks);
+      document.getElementById("editFri").value = arrToText(cfg.weekly[5].tasks);
+      document.getElementById("editRot1").value = arrToText(cfg.rotation[1]);
+      document.getElementById("editRot2").value = arrToText(cfg.rotation[2]);
+      document.getElementById("editRot3").value = arrToText(cfg.rotation[3]);
+      document.getElementById("editRot4").value = arrToText(cfg.rotation[4]);
+    }
+
+    fillEditor(getActiveConfig());
+
+    document.getElementById("btnApplyTemplate").onclick = () => {
+      const size = parseInt(document.getElementById("houseSizeSelect").value, 10);
+      setSelectedHouseSize(size);
+      clearCustomCfg();
+      fillEditor(buildHouseTemplate(size));
+      alert("Modelo-base aplicado.");
+      renderToday();
+    };
+
+    document.getElementById("btnResetCustom").onclick = () => {
+      const size = parseInt(document.getElementById("houseSizeSelect").value, 10);
+      setSelectedHouseSize(size);
+      clearCustomCfg();
+      fillEditor(buildHouseTemplate(size));
+      alert("Personalizações removidas. O app voltou ao padrão do tamanho escolhido.");
+      renderToday();
+    };
+
+    document.getElementById("btnSaveCustomModel").onclick = () => {
+      const size = parseInt(document.getElementById("houseSizeSelect").value, 10);
+      setSelectedHouseSize(size);
+      const base = buildHouseTemplate(size);
+      const custom = {
+        daily: textToArr(document.getElementById("editDaily").value),
+        weekly: {
+          1: { title: base.weekly[1].title, tasks: textToArr(document.getElementById("editMon").value) },
+          2: { title: base.weekly[2].title, tasks: textToArr(document.getElementById("editTue").value) },
+          3: { title: base.weekly[3].title, tasks: textToArr(document.getElementById("editWed").value) },
+          4: { title: base.weekly[4].title, tasks: textToArr(document.getElementById("editThu").value) },
+          5: { title: base.weekly[5].title, tasks: textToArr(document.getElementById("editFri").value) }
+        },
+        rotation: {
+          1: textToArr(document.getElementById("editRot1").value),
+          2: textToArr(document.getElementById("editRot2").value),
+          3: textToArr(document.getElementById("editRot3").value),
+          4: textToArr(document.getElementById("editRot4").value)
+        }
+      };
+      setCustomCfg(custom);
+      alert("Personalizações salvas.");
+      renderToday();
+    };
+
+
+    // Reminder settings
+    document.getElementById("reminderTime").value = getReminderTime();
+    document.getElementById("reminderEnabled").checked = getReminderEnabled();
+    document.getElementById("autoExportEnabled").checked = getAutoExportEnabled();
+
+    document.getElementById("btnSaveReminder").onclick = () => {
+      const t = document.getElementById("reminderTime").value || "18:00";
+      localStorage.setItem(LS.reminderTime, t);
+      localStorage.setItem(LS.reminderEnabled, document.getElementById("reminderEnabled").checked ? "1" : "0");
+      localStorage.setItem(LS.autoExportEnabled, document.getElementById("autoExportEnabled").checked ? "1" : "0");
+      alert("Lembrete salvo.");
+      renderToday();
+    };
+
+    document.getElementById("btnAskNotify").onclick = () => askNotificationPermission();
+
+    // Backup
+    document.getElementById("btnDownloadAll").onclick = () => {
+      const txt = formatExportAll(loadStartDate());
+      downloadText("backup_checklist_casa.txt", txt);
+    };
+
+    document.getElementById("btnDownloadJson").onclick = () => {
+      const j = exportBackupJSON();
+      downloadText("backup_checklist_casa.json", j);
+    };
+    document.getElementById("btnExportAllFromConfig").onclick = async () => {
+      const txt = formatExportAll(loadStartDate());
+      const chunks = chunkText(txt, 3500);
+      showShareParts(chunks, "Exportação completa");
+      if (chunks.length === 1) await shareText(txt);
+      UI.show("hoje");
+    };
+
+
+    // Import / Restore
+    function readSelectedFileAsText(){
+      const inp = document.getElementById("importFile");
+      if (!inp || !inp.files || !inp.files.length) return Promise.resolve(null);
+      const f = inp.files[0];
+      return new Promise((resolve) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result || ""));
+        fr.onerror = () => resolve(null);
+        fr.readAsText(f);
+      });
+    }
+
+    async function importFromText(text, mode){
+      try{
+        const obj = JSON.parse(text);
+        const ok = applyBackupObject(obj, mode);
+        if (ok){
+          alert("Backup importado com sucesso.");
+          renderToday();
+          UI.show("hoje");
+        }
+      }catch(e){
+        alert("Não consegui ler o JSON. Verifique se o backup está completo.");
+      }
+    }
+
+    document.getElementById("btnImportMerge").onclick = async () => {
+      const t = await readSelectedFileAsText();
+      if (!t) { alert("Selecione um arquivo .json primeiro."); return; }
+      await importFromText(t, "merge");
+    };
+
+    document.getElementById("btnImportReplace").onclick = async () => {
+      if (!confirm("Substituir tudo? Isso apaga o histórico atual deste celular antes de importar.")) return;
+      const t = await readSelectedFileAsText();
+      if (!t) { alert("Selecione um arquivo .json primeiro."); return; }
+      await importFromText(t, "replace");
+    };
+
+    document.getElementById("btnImportPasteMerge").onclick = async () => {
+      const t = (document.getElementById("importJsonText").value || "").trim();
+      if (!t) { alert("Cole o JSON primeiro."); return; }
+      await importFromText(t, "merge");
+    };
+
+    document.getElementById("btnImportPasteReplace").onclick = async () => {
+      if (!confirm("Substituir tudo? Isso apaga o histórico atual deste celular antes de importar.")) return;
+      const t = (document.getElementById("importJsonText").value || "").trim();
+      if (!t) { alert("Cole o JSON primeiro."); return; }
+      await importFromText(t, "replace");
+    };
+
+  }
+
+  // =========================
+  // INIT
+  // =========================
+  function init(){
+    loadStartDate();
+    document.getElementById("historyDate").value = isoDate(new Date());
+    renderToday();
+    reminderLoop();
+  }
+  init();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js");
+  });
+}
+</script>
+
+</body>
+</html>
